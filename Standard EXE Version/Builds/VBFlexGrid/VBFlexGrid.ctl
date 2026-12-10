@@ -27692,11 +27692,11 @@ Select Case wMsg
         
         #If ImplementPreTranslateMsg = True Then
         
-        If UsePreTranslateMsg = False Then Call DeActivateIPAO Else Call FlexPreTranslateMsgDeActivate
+        If UsePreTranslateMsg = False Then Call DeActivateIPAO(Me) Else Call FlexPreTranslateMsgDeActivate
         
         #Else
         
-        Call DeActivateIPAO
+        Call DeActivateIPAO(Me)
         
         #End If
         
@@ -28823,11 +28823,11 @@ Select Case wMsg
         
         #If ImplementPreTranslateMsg = True Then
         
-        If UsePreTranslateMsg = False Then Call DeActivateIPAO Else Call FlexPreTranslateMsgDeActivate
+        If UsePreTranslateMsg = False Then Call DeActivateIPAO(Me) Else Call FlexPreTranslateMsgDeActivate
         
         #Else
         
-        Call DeActivateIPAO
+        Call DeActivateIPAO(Me)
         
         #End If
         
@@ -29367,11 +29367,11 @@ Select Case wMsg
         
         #If ImplementPreTranslateMsg = True Then
         
-        If UsePreTranslateMsg = False Then Call DeActivateIPAO Else Call FlexPreTranslateMsgDeActivate
+        If UsePreTranslateMsg = False Then Call DeActivateIPAO(Me) Else Call FlexPreTranslateMsgDeActivate
         
         #Else
         
-        Call DeActivateIPAO
+        Call DeActivateIPAO(Me)
         
         #End If
         
