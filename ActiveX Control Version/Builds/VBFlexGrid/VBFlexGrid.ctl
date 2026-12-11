@@ -20537,7 +20537,7 @@ Else
     GetColWidth = GetColWidth_NoExtendLastCol(iCol)
     Dim i As Long, CX As Long
     For i = 0 To ((PropFixedCols + PropFrozenCols) - 1)
-        If i < iCol Then CX = CX + GetColWidth_NoExtendLastCol(i)
+        CX = CX + GetColWidth_NoExtendLastCol(i)
     Next i
     For i = iCol To VBFlexGridLeftCol Step -1
         CX = CX + GetColWidth_NoExtendLastCol(i)
@@ -22036,11 +22036,11 @@ Do
         SCI(0).nPage = 0
         .Right = 0
         For iCol = 0 To ((PropFixedCols + PropFrozenCols) - 1)
-            .Right = .Right + GetColWidth(iCol)
+            .Right = .Right + GetColWidth_NoExtendLastCol(iCol)
         Next iCol
         LastMovableCol = GetLastMovableCol()
         For iCol = LastMovableCol To (PropFixedCols + PropFrozenCols) Step -1
-            .Right = .Right + GetColWidth(iCol)
+            .Right = .Right + GetColWidth_NoExtendLastCol(iCol)
             If .Right > ClientRect.Right And iCol < LastMovableCol Then
                 SCI(0).nMax = iCol - ((PropFixedCols + PropFrozenCols) - 1)
                 Exit For
