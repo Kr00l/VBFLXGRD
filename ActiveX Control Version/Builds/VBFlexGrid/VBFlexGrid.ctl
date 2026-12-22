@@ -4139,10 +4139,10 @@ If Value > 0 And PropRows < 1 Then
     PropRows = Value
     If PropCols > 0 Then Call InitFlexGridCells
 ElseIf Value < 1 And PropRows > 0 Then
+    Call EraseFlexGridCells
     PropRows = Value
     PropFixedRows = 0
     PropFrozenRows = 0
-    Call EraseFlexGridCells
 ElseIf Value <> PropRows And PropCols > 0 Then
     Dim i As Long, j As Long
     If Value > PropRows Then
@@ -4260,10 +4260,10 @@ If Value > 0 And PropCols < 1 Then
     PropCols = Value
     If PropRows > 0 Then Call InitFlexGridCells
 ElseIf Value < 1 And PropCols > 0 Then
+    Call EraseFlexGridCells
     PropCols = Value
     PropFixedCols = 0
     PropFrozenCols = 0
-    Call EraseFlexGridCells
 ElseIf Value <> PropCols And PropRows > 0 Then
     Dim i As Long, j As Long
     If Value > PropCols Then
@@ -5154,6 +5154,10 @@ Select Case Value
         Else
             Row1 = SelRange.TopRow
             Row2 = SelRange.BottomRow
+        End If
+        If Row1 >= Row2 Then
+            ' Error shall not be raised. Do nothing in this case.
+            Exit Property
         End If
         ' The keys used for sorting are determined by the Col and ColSel properties.
         ' To specify the range to be sorted, set the Row and RowSel properties.
@@ -6785,7 +6789,7 @@ If Data.RecordCount > 0 And Rows > 0 And Cols > 0 Then
     UBoundRows = UBound(ArrRows, 2)
     Dim iRow As Long, iCol As Long
     If (UBoundFields - LBoundFields) > -1 Then
-        If (Col + (UBoundFields - LBoundFields)) > (Cols - 1) Then UBoundFields = LBoundFields + (Cols - 1)
+        If (UBoundFields - LBoundFields) > (Cols - 1) Then UBoundFields = LBoundFields + (Cols - 1)
         For iCol = 0 To (UBoundFields - LBoundFields): For iRow = LBoundRows To UBoundRows
             If Not IsNull(ArrRows(FieldIndices(LBoundFields + iCol), iRow)) Then
                 Call SetCellText((iRow - LBoundRows) + Row, iCol + Col, (ArrRows(FieldIndices(LBoundFields + iCol), iRow)))
@@ -6794,7 +6798,7 @@ If Data.RecordCount > 0 And Rows > 0 And Cols > 0 Then
             End If
         Next iRow, iCol
     Else
-        If (Col + (UBoundCols - LBoundCols)) > (Cols - 1) Then UBoundCols = LBoundCols + (Cols - 1)
+        If (UBoundCols - LBoundCols) > (Cols - 1) Then UBoundCols = LBoundCols + (Cols - 1)
         For iCol = LBoundCols To UBoundCols: For iRow = LBoundRows To UBoundRows
             If Not IsNull(ArrRows(iCol, iRow)) Then
                 Call SetCellText((iRow - LBoundRows) + Row, (iCol - LBoundCols) + Col, (ArrRows(iCol, iRow)))
@@ -8148,11 +8152,14 @@ Else
     If PropRows > 0 And PropCols > 0 Then
         Dim iRow As Long, iCol As Long, Blank As TCOLS, Length As Long
         Length = LenB(Blank)
+        With VBFlexGridCells.Rows(Index)
+        For iCol = 0 To (PropCols - 1)
+            Call FreeCellFmtg(.Cols(iCol).lpFmtg)
+            Call FreeCellTag(.Cols(iCol).lpTag)
+        Next iCol
+        Erase .Cols()
+        End With
         If Index < ((PropRows - 1) + 1) Then
-            For iCol = 0 To (PropCols - 1)
-                Call FreeCellFmtg(VBFlexGridCells.Rows(Index).Cols(iCol).lpFmtg)
-                Call FreeCellTag(VBFlexGridCells.Rows(Index).Cols(iCol).lpTag)
-            Next iCol
             For iRow = Index To (PropRows - 1)
                 CopyMemory ByVal VarPtr(VBFlexGridCells.Rows(iRow)), ByVal VarPtr(VBFlexGridCells.Rows(iRow + 1)), Length
             Next iRow
@@ -8161,7 +8168,7 @@ Else
         ReDim Preserve VBFlexGridCells.Rows(0 To (PropRows - 1)) As TCOLS
         RowsPerPage = GetRowsPerPageRev(PropRows - 1)
     Else
-        If PropCols > 0 Then Call EraseFlexGridCells
+        If PropCols > 0 Then PropRows = PropRows + 1: Call EraseFlexGridCells: PropRows = PropRows - 1
     End If
     If VBFlexGridDropHighlight > -1 Then
         If VBFlexGridDropHighlightMode = FlexDropTargetModeByRow Then
@@ -8574,6 +8581,7 @@ Select Case Where
                     For iRow = (PropFixedRows + PropFrozenRows) To (PropRows - 1)
                         With VBFlexGridCells.Rows(iRow)
                         Call FreeCellFmtg(.Cols(iCol).lpFmtg)
+                        Call FreeCellTag(.Cols(iCol).lpTag)
                         LSet .Cols(iCol) = VBFlexGridDefaultCell
                         End With
                     Next iRow
@@ -11931,7 +11939,7 @@ If PropClipMode = FlexClipModeNormal Or PropClipMode = FlexClipModeLookupConv Th
                         End If
                         If iCol < SelRange.RightCol Then
                             StrArr(iRow, iCol - SelRange.LeftCol) = Buffer & CSCol
-                        ElseIf iSelRow < SelRange.BottomRow Then
+                        ElseIf iRow < UBoundRows Then
                             StrArr(iRow, iCol - SelRange.LeftCol) = Buffer & CSRow
                         Else
                             StrArr(iRow, iCol - SelRange.LeftCol) = Buffer
@@ -12011,7 +12019,7 @@ If PropClipMode = FlexClipModeNormal Or PropClipMode = FlexClipModeLookupConv Th
                         End If
                         If iCol < SelRange.RightCol Then
                             StrArr(iRow + PropFixedRows, iCol - SelRange.LeftCol) = Buffer & CSCol
-                        ElseIf iSelRow < SelRange.BottomRow Then
+                        ElseIf (iRow + PropFixedRows) < UBoundRows Then
                             StrArr(iRow + PropFixedRows, iCol - SelRange.LeftCol) = Buffer & CSRow
                         Else
                             StrArr(iRow + PropFixedRows, iCol - SelRange.LeftCol) = Buffer
@@ -12089,7 +12097,7 @@ If PropClipMode = FlexClipModeNormal Or PropClipMode = FlexClipModeLookupConv Th
                         End If
                         If iCol < SelRange.RightCol Then
                             StrArr(iRow, iCol) = Buffer & CSCol
-                        ElseIf iSelRow < SelRange.BottomRow Then
+                        ElseIf iRow < UBoundRows Then
                             StrArr(iRow, iCol) = Buffer & CSRow
                         Else
                             StrArr(iRow, iCol) = Buffer
@@ -12112,7 +12120,7 @@ If PropClipMode = FlexClipModeNormal Or PropClipMode = FlexClipModeLookupConv Th
                         End If
                         If iCol < SelRange.RightCol Then
                             StrArr(iRow, iCol + (PropFixedCols - SelRange.LeftCol)) = Buffer & CSCol
-                        ElseIf iSelRow < SelRange.BottomRow Then
+                        ElseIf iRow < UBoundRows Then
                             StrArr(iRow, iCol + (PropFixedCols - SelRange.LeftCol)) = Buffer & CSRow
                         Else
                             StrArr(iRow, iCol + (PropFixedCols - SelRange.LeftCol)) = Buffer
@@ -12238,7 +12246,7 @@ If PropClipMode = FlexClipModeNormal Or PropClipMode = FlexClipModeLookupConv Th
                         End If
                         If iCol < SelRange.RightCol Then
                             StrArr(iRow + PropFixedRows, iCol) = Buffer & CSCol
-                        ElseIf iSelRow < SelRange.BottomRow Then
+                        ElseIf (iRow + PropFixedRows) < UBoundRows Then
                             StrArr(iRow + PropFixedRows, iCol) = Buffer & CSRow
                         Else
                             StrArr(iRow + PropFixedRows, iCol) = Buffer
@@ -12261,7 +12269,7 @@ If PropClipMode = FlexClipModeNormal Or PropClipMode = FlexClipModeLookupConv Th
                         End If
                         If iCol < SelRange.RightCol Then
                             StrArr(iRow + PropFixedRows, iCol + (PropFixedCols - SelRange.LeftCol)) = Buffer & CSCol
-                        ElseIf iSelRow < SelRange.BottomRow Then
+                        ElseIf (iRow + PropFixedRows) < UBoundRows Then
                             StrArr(iRow + PropFixedRows, iCol + (PropFixedCols - SelRange.LeftCol)) = Buffer & CSRow
                         Else
                             StrArr(iRow + PropFixedRows, iCol + (PropFixedCols - SelRange.LeftCol)) = Buffer
@@ -12345,7 +12353,7 @@ ElseIf PropClipMode = FlexClipModeExcludeHidden Or PropClipMode = FlexClipModeLo
                                 End If
                                 If iCol < SelRange.RightCol Then
                                     StrArr(iRow - ArrRowAdj, iCol - SelRange.LeftCol - ArrColAdj) = Buffer & CSCol
-                                ElseIf iSelRow < SelRange.BottomRow Then
+                                ElseIf (iRow - ArrRowAdj) < UBoundRows Then
                                     StrArr(iRow - ArrRowAdj, iCol - SelRange.LeftCol - ArrColAdj) = Buffer & CSRow
                                 Else
                                     StrArr(iRow - ArrRowAdj, iCol - SelRange.LeftCol - ArrColAdj) = Buffer
@@ -12454,7 +12462,7 @@ ElseIf PropClipMode = FlexClipModeExcludeHidden Or PropClipMode = FlexClipModeLo
                                 End If
                                 If iCol < SelRange.RightCol Then
                                     StrArr(iRow + FixedRowsAdj - ArrRowAdj, iCol - SelRange.LeftCol - ArrColAdj) = Buffer & CSCol
-                                ElseIf iSelRow < SelRange.BottomRow Then
+                                ElseIf (iRow + FixedRowsAdj - ArrRowAdj) < UBoundRows Then
                                     StrArr(iRow + FixedRowsAdj - ArrRowAdj, iCol - SelRange.LeftCol - ArrColAdj) = Buffer & CSRow
                                 Else
                                     StrArr(iRow + FixedRowsAdj - ArrRowAdj, iCol - SelRange.LeftCol - ArrColAdj) = Buffer
@@ -12555,7 +12563,7 @@ ElseIf PropClipMode = FlexClipModeExcludeHidden Or PropClipMode = FlexClipModeLo
                                 End If
                                 If iCol < SelRange.RightCol Then
                                     StrArr(iRow - ArrRowAdj, iCol - ArrColAdj) = Buffer & CSCol
-                                ElseIf iSelRow < SelRange.BottomRow Then
+                                ElseIf (iRow - ArrRowAdj) < UBoundRows Then
                                     StrArr(iRow - ArrRowAdj, iCol - ArrColAdj) = Buffer & CSRow
                                 Else
                                     StrArr(iRow - ArrRowAdj, iCol - ArrColAdj) = Buffer
@@ -12583,7 +12591,7 @@ ElseIf PropClipMode = FlexClipModeExcludeHidden Or PropClipMode = FlexClipModeLo
                                 End If
                                 If iCol < SelRange.RightCol Then
                                     StrArr(iRow - ArrRowAdj, iCol + (FixedColsAdj - SelRange.LeftCol) - ArrColAdj) = Buffer & CSCol
-                                ElseIf iSelRow < SelRange.BottomRow Then
+                                ElseIf (iRow - ArrRowAdj) < UBoundRows Then
                                     StrArr(iRow - ArrRowAdj, iCol + (FixedColsAdj - SelRange.LeftCol) - ArrColAdj) = Buffer & CSRow
                                 Else
                                     StrArr(iRow - ArrRowAdj, iCol + (FixedColsAdj - SelRange.LeftCol) - ArrColAdj) = Buffer
@@ -12748,7 +12756,7 @@ ElseIf PropClipMode = FlexClipModeExcludeHidden Or PropClipMode = FlexClipModeLo
                                 End If
                                 If iCol < SelRange.RightCol Then
                                     StrArr(iRow + FixedRowsAdj - ArrRowAdj, iCol - ArrColAdj) = Buffer & CSCol
-                                ElseIf iSelRow < SelRange.BottomRow Then
+                                ElseIf (iRow + FixedRowsAdj - ArrRowAdj) < UBoundRows Then
                                     StrArr(iRow + FixedRowsAdj - ArrRowAdj, iCol - ArrColAdj) = Buffer & CSRow
                                 Else
                                     StrArr(iRow + FixedRowsAdj - ArrRowAdj, iCol - ArrColAdj) = Buffer
@@ -12776,7 +12784,7 @@ ElseIf PropClipMode = FlexClipModeExcludeHidden Or PropClipMode = FlexClipModeLo
                                 End If
                                 If iCol < SelRange.RightCol Then
                                     StrArr(iRow + FixedRowsAdj - ArrRowAdj, iCol + (FixedColsAdj - SelRange.LeftCol) - ArrColAdj) = Buffer & CSCol
-                                ElseIf iSelRow < SelRange.BottomRow Then
+                                ElseIf (iRow + FixedRowsAdj - ArrRowAdj) < UBoundRows Then
                                     StrArr(iRow + FixedRowsAdj - ArrRowAdj, iCol + (FixedColsAdj - SelRange.LeftCol) - ArrColAdj) = Buffer & CSRow
                                 Else
                                     StrArr(iRow + FixedRowsAdj - ArrRowAdj, iCol + (FixedColsAdj - SelRange.LeftCol) - ArrColAdj) = Buffer
@@ -28937,8 +28945,10 @@ Select Case wMsg
                                                 If SelStart = SelEnd Then CloseMode = FlexEditCloseModeNavigationKey
                                         End Select
                                     Case vbKeyUp, vbKeyDown, vbKeyHome, vbKeyEnd
+                                        Dim Result As LongPtr
+                                        Result = SendMessage(hWnd, EM_LINEINDEX, -1, ByVal 0&)
                                         Dim FirstCharPos As Long, LineFromChar As Long
-                                        FirstCharPos = CLng(SendMessage(hWnd, EM_LINEINDEX, -1, ByVal 0&))
+                                        If Result >= 0 And Result <= &H7FFFFFFF Then FirstCharPos = CLng(Result) Else FirstCharPos = -1
                                         LineFromChar = CLng(SendMessage(hWnd, EM_LINEFROMCHAR, FirstCharPos, ByVal 0&))
                                         Select Case KeyCode
                                             Case vbKeyUp
@@ -28946,9 +28956,13 @@ Select Case wMsg
                                             Case vbKeyDown
                                                 If LineFromChar = (SendMessage(hWnd, EM_GETLINECOUNT, 0, ByVal 0&) - 1) Then CloseMode = FlexEditCloseModeNavigationKey
                                             Case vbKeyHome
-                                                If SelEnd = FirstCharPos Then CloseMode = FlexEditCloseModeNavigationKey
+                                                If FirstCharPos > -1 Then
+                                                    If SelEnd = FirstCharPos Then CloseMode = FlexEditCloseModeNavigationKey
+                                                End If
                                             Case vbKeyEnd
-                                                If SelEnd = (FirstCharPos + SendMessage(hWnd, EM_LINELENGTH, FirstCharPos, ByVal 0&)) Then CloseMode = FlexEditCloseModeNavigationKey
+                                                If FirstCharPos > -1 Then
+                                                    If SelEnd = (FirstCharPos + SendMessage(hWnd, EM_LINELENGTH, FirstCharPos, ByVal 0&)) Then CloseMode = FlexEditCloseModeNavigationKey
+                                                End If
                                         End Select
                                 End Select
                                 If CloseMode > -1 Then
