@@ -1,5 +1,11 @@
 List of revisions:
 
+22-Dec-2026
+- Critical memory leak fixed in Rows/Cols property when set to 0.
+- Critical memory leak fixed in the RemoveItem method.
+- Bugfix in the CopyFromRecordset function when Col > 1 and the field count was less than the available columns.
+- Bugfix in the Clip property for missing or misplaced row separators with non-contiguous multi-selections.
+
 11-Dec-2026
 - Bugfix in the internal SetScrollBars function to use GetColWidth_NoExtendLastCol instead of GetColWidth.
 - Bugfix in the internal GetColWidth that when the last column is fixed it got wrongly extended.
