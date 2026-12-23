@@ -16321,7 +16321,15 @@ End Property
 Public Property Get WheelScrollLines() As Long
 Attribute WheelScrollLines.VB_Description = "Returns/sets the number of lines the mouse wheel should scroll the flex grid. A value of -1 indicates that the system setting is used. A value of -2 indicates to scroll a full page."
 Attribute WheelScrollLines.VB_MemberFlags = "400"
-WheelScrollLines = GetWheelScrollLines()
+If VBFlexGridWheelScrollLines = -1 Then
+    If VBFlexGridWheelScrollLinesSystem = WHEEL_PAGESCROLL Then
+        WheelScrollLines = -2
+    Else
+        WheelScrollLines = VBFlexGridWheelScrollLinesSystem
+    End If
+Else
+    WheelScrollLines = VBFlexGridWheelScrollLines
+End If
 End Property
 
 Public Property Let WheelScrollLines(ByVal Value As Long)
@@ -23023,17 +23031,6 @@ If ImageIndex > 0 Then
 End If
 End Function
 
-Private Function GetWheelScrollLines() As Long
-Select Case VBFlexGridWheelScrollLines
-    Case -1
-        GetWheelScrollLines = VBFlexGridWheelScrollLinesSystem
-    Case -2
-        GetWheelScrollLines = WHEEL_PAGESCROLL
-    Case Else
-        GetWheelScrollLines = VBFlexGridWheelScrollLines
-End Select
-End Function
-
 Private Function GetIncrementalSearchTime() As Long
 If VBFlexGridIncrementalSearch.Time = -1 Then GetIncrementalSearchTime = GetDoubleClickTime() * 2 Else GetIncrementalSearchTime = VBFlexGridIncrementalSearch.Time
 End Function
@@ -28023,7 +28020,14 @@ Select Case wMsg
         End If
     Case WM_MOUSEWHEEL
         Dim WheelLines As Long
-        WheelLines = GetWheelScrollLines()
+        Select Case VBFlexGridWheelScrollLines
+            Case -1
+                WheelLines = VBFlexGridWheelScrollLinesSystem
+            Case -2
+                WheelLines = WHEEL_PAGESCROLL
+            Case Else
+                WheelLines = VBFlexGridWheelScrollLines
+        End Select
         If WheelLines > 0 Or WheelLines = WHEEL_PAGESCROLL Then
             Static WheelDelta As Long, LastWheelDelta As Long
             Dim CurrWheelDelta As Long
