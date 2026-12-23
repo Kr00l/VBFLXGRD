@@ -1665,7 +1665,7 @@ Private Const SIF_POS As Long = &H4
 Private Const SIF_DISABLENOSCROLL As Long = &H8
 Private Const SIF_TRACKPOS As Long = &H10
 Private Const SIF_ALL As Long = (SIF_RANGE Or SIF_PAGE Or SIF_POS Or SIF_TRACKPOS)
-Private Const SPI_GETWHEELSCROLLLINES As Long = &H68
+Private Const SPI_GETWHEELSCROLLLINES As Long = &H68, WHEEL_PAGESCROLL As Long = &HFFFFFFFF
 Private Const SPI_GETFOCUSBORDERHEIGHT As Long = &H2010
 Private Const SPI_GETFOCUSBORDERWIDTH As Long = &H200E
 Private Const RGN_DIFF As Long = 4
@@ -15225,7 +15225,7 @@ Else
                     CopyMemory BufferVT, ByVal VarPtr(Buffer), 2
                     If (BufferVT And VT_BYREF) = VT_BYREF Then BufferVT = BufferVT And Not VT_BYREF
                     If BufferVT = vbString Then
-                        If StrComp(Left$(Buffer, Length), Tag, Compare) = 0 Then
+                        If StrComp(Left$(Buffer, Length), Value, Compare) = 0 Then
                             FindTag = iRowOrCol
                             Exit For
                         End If
@@ -16325,7 +16325,7 @@ WheelScrollLines = GetWheelScrollLines()
 End Property
 
 Public Property Let WheelScrollLines(ByVal Value As Long)
-If (Value < 0 Or Value > 100) And Not Value = -1 Then Err.Raise 380
+If (Value < 0 Or Value > 100) And Not Value = -1 And Not Value = -2 Then Err.Raise 380
 VBFlexGridWheelScrollLines = Value
 End Property
 
@@ -19781,7 +19781,7 @@ If PropMergeCells <> FlexMergeCellsNever And PropRows > 0 And PropCols > 0 Then
                     If iCol > 0 Then
                         Do
                             If MergeCompareFunction(iRow, iCol, iRow, .LeftCol - 1) = True Then
-                                If Row > 0 Then
+                                If iRow > 0 Then
                                     If MergeCompareFunction(iRow - 1, iCol, iRow - 1, .LeftCol - 1) = True Then .LeftCol = .LeftCol - 1 Else Exit Do
                                 Else
                                     .LeftCol = .LeftCol - 1
@@ -19794,7 +19794,7 @@ If PropMergeCells <> FlexMergeCellsNever And PropRows > 0 And PropCols > 0 Then
                     If iCol < (PropCols - 1) Then
                         Do
                             If MergeCompareFunction(iRow, iCol, iRow, .RightCol + 1) = True Then
-                                If Row > 0 Then
+                                If iRow > 0 Then
                                     If MergeCompareFunction(iRow - 1, iCol, iRow - 1, .RightCol + 1) = True Then .RightCol = .RightCol + 1 Else Exit Do
                                 Else
                                     .RightCol = .RightCol + 1
@@ -23021,7 +23021,14 @@ End If
 End Function
 
 Private Function GetWheelScrollLines() As Long
-If VBFlexGridWheelScrollLines = -1 Then GetWheelScrollLines = VBFlexGridWheelScrollLinesSystem Else GetWheelScrollLines = VBFlexGridWheelScrollLines
+Select Case VBFlexGridWheelScrollLines
+    Case -1
+        GetWheelScrollLines = VBFlexGridWheelScrollLinesSystem
+    Case -2
+        GetWheelScrollLines = WHEEL_PAGESCROLL
+    Case Else
+        GetWheelScrollLines = VBFlexGridWheelScrollLines
+End Select
 End Function
 
 Private Function GetIncrementalSearchTime() As Long
@@ -23359,7 +23366,7 @@ Select Case PropSelectionMode
             Case vbKeyPageUp
                 If (Shift And vbShiftMask) = 0 And (Shift And vbCtrlMask) = 0 Then
                     If .Row >= PropFixedRows And .Row < (PropFixedRows + PropFrozenRows) Then
-                        RowsPerPage = PropFrozenRows - .Row + 1
+                        RowsPerPage = (PropFixedRows + PropFrozenRows) - .Row
                         If (.Row + RowsPerPage) < (PropRows - 1) Then
                             .Row = .Row + RowsPerPage
                         Else
@@ -23389,7 +23396,7 @@ Select Case PropSelectionMode
                     End If
                 ElseIf (Shift And vbShiftMask) <> 0 And (Shift And vbCtrlMask) = 0 Then
                     If .RowSel >= PropFixedRows And .RowSel < (PropFixedRows + PropFrozenRows) Then
-                        RowsPerPage = PropFrozenRows - .RowSel + 1
+                        RowsPerPage = (PropFixedRows + PropFrozenRows) - .RowSel
                         If (.RowSel + RowsPerPage) < (PropRows - 1) Then
                             .RowSel = .RowSel + RowsPerPage
                         Else
@@ -23428,7 +23435,7 @@ Select Case PropSelectionMode
                 If (Shift And vbShiftMask) = 0 And (Shift And vbCtrlMask) = 0 Then
                     If .Row < (PropRows - 1) Then
                         If .Row >= PropFixedRows And .Row < (PropFixedRows + PropFrozenRows) Then
-                            RowsPerPage = PropFrozenRows - .Row + 1
+                            RowsPerPage = (PropFixedRows + PropFrozenRows) - .Row
                         Else
                             RowsPerPage = GetRowsPerPage(.Row)
                         End If
@@ -23454,7 +23461,7 @@ Select Case PropSelectionMode
                 ElseIf (Shift And vbShiftMask) <> 0 And (Shift And vbCtrlMask) = 0 Then
                     If .RowSel < (PropRows - 1) Then
                         If .RowSel >= PropFixedRows And .RowSel < (PropFixedRows + PropFrozenRows) Then
-                            RowsPerPage = PropFrozenRows - .RowSel + 1
+                            RowsPerPage = (PropFixedRows + PropFrozenRows) - .RowSel
                         Else
                             RowsPerPage = GetRowsPerPage(.RowSel)
                         End If
@@ -23916,7 +23923,7 @@ Select Case PropSelectionMode
             Case vbKeyPageUp
                 If (Shift And vbShiftMask) = 0 And (Shift And vbCtrlMask) = 0 Then
                     If .Row >= PropFixedRows And .Row < (PropFixedRows + PropFrozenRows) Then
-                        RowsPerPage = PropFrozenRows - .Row + 1
+                        RowsPerPage = (PropFixedRows + PropFrozenRows) - .Row
                         If (.Row + RowsPerPage) < (PropRows - 1) Then
                             .Row = .Row + RowsPerPage
                         Else
@@ -23941,7 +23948,7 @@ Select Case PropSelectionMode
                     End If
                 ElseIf (Shift And vbShiftMask) <> 0 And (Shift And vbCtrlMask) = 0 Then
                     If .RowSel >= PropFixedRows And .RowSel < (PropFixedRows + PropFrozenRows) Then
-                        RowsPerPage = PropFrozenRows - .RowSel + 1
+                        RowsPerPage = (PropFixedRows + PropFrozenRows) - .RowSel
                         If (.RowSel + RowsPerPage) < (PropRows - 1) Then
                             .RowSel = .RowSel + RowsPerPage
                         Else
@@ -23975,7 +23982,7 @@ Select Case PropSelectionMode
                 If (Shift And vbShiftMask) = 0 And (Shift And vbCtrlMask) = 0 Then
                     If .Row < (PropRows - 1) Then
                         If .Row >= PropFixedRows And .Row < (PropFixedRows + PropFrozenRows) Then
-                            RowsPerPage = PropFrozenRows - .Row + 1
+                            RowsPerPage = (PropFixedRows + PropFrozenRows) - .Row
                         Else
                             RowsPerPage = GetRowsPerPage(.Row)
                         End If
@@ -23996,7 +24003,7 @@ Select Case PropSelectionMode
                 ElseIf (Shift And vbShiftMask) <> 0 And (Shift And vbCtrlMask) = 0 Then
                     If .RowSel < (PropRows - 1) Then
                         If .RowSel >= PropFixedRows And .RowSel < (PropFixedRows + PropFrozenRows) Then
-                            RowsPerPage = PropFrozenRows - .RowSel + 1
+                            RowsPerPage = (PropFixedRows + PropFrozenRows) - .RowSel
                         Else
                             RowsPerPage = GetRowsPerPage(.RowSel)
                         End If
@@ -27364,7 +27371,11 @@ Do While i <= Right And j <= UBound(Temp)
                 Dbl1 = CDbl(Data(i).Cols(Col).Text)
                 Dbl2 = CDbl(Temp(j).Cols(Col).Text)
                 On Error GoTo 0
-                Cmp = Sgn(Dbl1 - Dbl2)
+                If Dbl1 < Dbl2 Then
+                    Cmp = -1
+                ElseIf Dbl1 > Dbl2 Then
+                    Cmp = 1
+                End If
             End If
             If Sort = FlexSortGenericDescending Then Cmp = -Cmp
         Case FlexSortNumericAscending, FlexSortNumericDescending
@@ -27373,7 +27384,11 @@ Do While i <= Right And j <= UBound(Temp)
             Dbl1 = CDbl(Data(i).Cols(Col).Text)
             Dbl2 = CDbl(Temp(j).Cols(Col).Text)
             On Error GoTo 0
-            Cmp = Sgn(Dbl1 - Dbl2)
+            If Dbl1 < Dbl2 Then
+                Cmp = -1
+            ElseIf Dbl1 > Dbl2 Then
+                Cmp = 1
+            End If
             If Sort = FlexSortNumericDescending Then Cmp = -Cmp
         Case FlexSortStringNoCaseAscending, FlexSortStringNoCaseDescending
             Cmp = lstrcmpi(StrPtr(Data(i).Cols(Col).Text), StrPtr(Temp(j).Cols(Col).Text))
@@ -27388,7 +27403,11 @@ Do While i <= Right And j <= UBound(Temp)
             Cur1 = CCur(Data(i).Cols(Col).Text)
             Cur2 = CCur(Temp(j).Cols(Col).Text)
             On Error GoTo 0
-            Cmp = Sgn(Cur1 - Cur2)
+            If Cur1 < Cur2 Then
+                Cmp = -1
+            ElseIf Cur1 > Cur2 Then
+                Cmp = 1
+            End If
             If Sort = FlexSortCurrencyDescending Then Cmp = -Cmp
         Case FlexSortDateAscending, FlexSortDateDescending
             Dim Date1 As Date, Date2 As Date
@@ -27397,7 +27416,11 @@ Do While i <= Right And j <= UBound(Temp)
             Date1 = CDate(Data(i).Cols(Col).Text)
             Date2 = CDate(Temp(j).Cols(Col).Text)
             On Error GoTo 0
-            Cmp = Sgn(Date1 - Date2)
+            If Date1 < Date2 Then
+                Cmp = -1
+            ElseIf Date1 > Date2 Then
+                Cmp = 1
+            End If
             If Sort = FlexSortDateDescending Then Cmp = -Cmp
         Case FlexSortCustomText
             RaiseEvent CompareText(Data(i).Cols(Col).Text, Temp(j).Cols(Col).Text, Col, Cmp)
@@ -27460,7 +27483,11 @@ Do While i <= Right And j <= UBound(Temp)
                 Dbl1 = CDbl(Data(i).TextDisplay)
                 Dbl2 = CDbl(Temp(j).TextDisplay)
                 On Error GoTo 0
-                Cmp = Sgn(Dbl1 - Dbl2)
+                If Dbl1 < Dbl2 Then
+                    Cmp = -1
+                ElseIf Dbl1 > Dbl2 Then
+                    Cmp = 1
+                End If
             End If
             If Sort = FlexSortGenericDescending Then Cmp = -Cmp
         Case FlexSortNumericAscending, FlexSortNumericDescending
@@ -27469,7 +27496,11 @@ Do While i <= Right And j <= UBound(Temp)
             Dbl1 = CDbl(Data(i).TextDisplay)
             Dbl2 = CDbl(Temp(j).TextDisplay)
             On Error GoTo 0
-            Cmp = Sgn(Dbl1 - Dbl2)
+            If Dbl1 < Dbl2 Then
+                Cmp = -1
+            ElseIf Dbl1 > Dbl2 Then
+                Cmp = 1
+            End If
             If Sort = FlexSortNumericDescending Then Cmp = -Cmp
         Case FlexSortStringNoCaseAscending, FlexSortStringNoCaseDescending
             Cmp = lstrcmpi(StrPtr(Data(i).TextDisplay), StrPtr(Temp(j).TextDisplay))
@@ -27484,7 +27515,11 @@ Do While i <= Right And j <= UBound(Temp)
             Cur1 = CCur(Data(i).TextDisplay)
             Cur2 = CCur(Temp(j).TextDisplay)
             On Error GoTo 0
-            Cmp = Sgn(Cur1 - Cur2)
+            If Cur1 < Cur2 Then
+                Cmp = -1
+            ElseIf Cur1 > Cur2 Then
+                Cmp = 1
+            End If
             If Sort = FlexSortCurrencyDescending Then Cmp = -Cmp
         Case FlexSortDateAscending, FlexSortDateDescending
             Dim Date1 As Date, Date2 As Date
@@ -27493,7 +27528,11 @@ Do While i <= Right And j <= UBound(Temp)
             Date1 = CDate(Data(i).TextDisplay)
             Date2 = CDate(Temp(j).TextDisplay)
             On Error GoTo 0
-            Cmp = Sgn(Date1 - Date2)
+            If Date1 < Date2 Then
+                Cmp = -1
+            ElseIf Date1 > Date2 Then
+                Cmp = 1
+            End If
             If Sort = FlexSortDateDescending Then Cmp = -Cmp
         Case FlexSortCustomText
             RaiseEvent CompareText(Data(i).TextDisplay, Temp(j).TextDisplay, Col, Cmp)
@@ -27980,25 +28019,35 @@ Select Case wMsg
             If VBFlexGridDoubleBufferDC <> NULL_PTR Then SetLayout VBFlexGridDoubleBufferDC, IIf(VBFlexGridRTLLayout, LAYOUT_RTL, 0)
         End If
     Case WM_MOUSEWHEEL
-        If GetWheelScrollLines() > 0 Then
+        Dim WheelLines As Long
+        WheelLines = GetWheelScrollLines()
+        If WheelLines > 0 Or WheelLines = WHEEL_PAGESCROLL Then
             Static WheelDelta As Long, LastWheelDelta As Long
             Dim CurrWheelDelta As Long
             CurrWheelDelta = Get_Wheel_Delta_wParam(wParam)
             If Sgn(CurrWheelDelta) <> Sgn(LastWheelDelta) Then WheelDelta = 0
             WheelDelta = WheelDelta + CurrWheelDelta
             If Abs(WheelDelta) >= 120 Then
-                Dim WheelDeltaPerLine As Long
-                WheelDeltaPerLine = (WheelDelta \ GetWheelScrollLines())
-                If Sgn(WheelDelta) = -1 Then
-                    While WheelDelta <= WheelDeltaPerLine
-                        SendMessage hWnd, WM_VSCROLL, MakeDWord(SB_LINEDOWN, 0), ByVal 0&
-                        WheelDelta = WheelDelta - WheelDeltaPerLine
-                    Wend
+                If WheelLines = WHEEL_PAGESCROLL Then
+                    If Sgn(WheelDelta) = -1 Then
+                        SendMessage hWnd, WM_VSCROLL, MakeDWord(SB_PAGEDOWN, 0), ByVal 0&
+                    Else
+                        SendMessage hWnd, WM_VSCROLL, MakeDWord(SB_PAGEUP, 0), ByVal 0&
+                    End If
                 Else
-                    While WheelDelta >= WheelDeltaPerLine
-                        SendMessage hWnd, WM_VSCROLL, MakeDWord(SB_LINEUP, 0), ByVal 0&
-                        WheelDelta = WheelDelta - WheelDeltaPerLine
-                    Wend
+                    Dim WheelDeltaPerLine As Long
+                    WheelDeltaPerLine = (WheelDelta \ WheelLines)
+                    If Sgn(WheelDelta) = -1 Then
+                        While WheelDelta <= WheelDeltaPerLine
+                            SendMessage hWnd, WM_VSCROLL, MakeDWord(SB_LINEDOWN, 0), ByVal 0&
+                            WheelDelta = WheelDelta - WheelDeltaPerLine
+                        Wend
+                    Else
+                        While WheelDelta >= WheelDeltaPerLine
+                            SendMessage hWnd, WM_VSCROLL, MakeDWord(SB_LINEUP, 0), ByVal 0&
+                            WheelDelta = WheelDelta - WheelDeltaPerLine
+                        Wend
+                    End If
                 End If
                 WheelDelta = 0
             End If
