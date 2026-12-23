@@ -16319,7 +16319,7 @@ End Select
 End Property
 
 Public Property Get WheelScrollLines() As Long
-Attribute WheelScrollLines.VB_Description = "Returns/sets the number of lines the mouse wheel should scroll the flex grid. A value of -1 indicates that the system setting is used."
+Attribute WheelScrollLines.VB_Description = "Returns/sets the number of lines the mouse wheel should scroll the flex grid. A value of -1 indicates that the system setting is used. A value of -2 indicates to scroll a full page."
 Attribute WheelScrollLines.VB_MemberFlags = "400"
 WheelScrollLines = GetWheelScrollLines()
 End Property
@@ -20496,6 +20496,7 @@ End Function
 
 Private Function GetRowHeight(ByVal iRow As Long) As Long
 If PropRows < 1 Or PropCols < 1 Then Exit Function
+If iRow < 0 Or iRow > (PropRows - 1) Then Exit Function
 If (VBFlexGridCells.Rows(iRow).RowInfo.State And RWIS_HIDDEN) = 0 Then
     If VBFlexGridCells.Rows(iRow).RowInfo.Height = -1 Then
         If VBFlexGridUniformRowHeight = -1 Then
@@ -20525,6 +20526,7 @@ End Function
 
 Private Function GetColWidth(ByVal iCol As Long) As Long
 If PropRows < 1 Or PropCols < 1 Then Exit Function
+If iCol < 0 Or iCol > (PropCols - 1) Then Exit Function
 If iCol <> VBFlexGridExtendLastCol Then
     If (VBFlexGridColsInfo(iCol).State And CLIS_HIDDEN) = 0 Then
         If VBFlexGridColsInfo(iCol).Width = -1 Then
@@ -20557,6 +20559,7 @@ End Function
 
 Private Function GetColWidth_NoExtendLastCol(ByVal iCol As Long) As Long
 If PropRows < 1 Or PropCols < 1 Then Exit Function
+If iCol < 0 Or iCol > (PropCols - 1) Then Exit Function
 If (VBFlexGridColsInfo(iCol).State And CLIS_HIDDEN) = 0 Then
     If VBFlexGridColsInfo(iCol).Width = -1 Then
         If iCol > (PropFixedCols - 1) Or VBFlexGridDefaultFixedColWidth = -1 Then
@@ -21232,7 +21235,7 @@ If iRowHit > -1 And iColHit > -1 Then
             If VBFlexGridColsInfo(iColHit).ComboButtonAlignment = -1 Then
                 ComboCueAlignment = VBFlexGridComboButtonAlignment
             Else
-                ComboCueAlignment = VBFlexGridColsInfo(iCol).ComboButtonAlignment
+                ComboCueAlignment = VBFlexGridColsInfo(iColHit).ComboButtonAlignment
             End If
             If ComboCueAlignment = FlexLeftRightAlignmentRight Then
                 SetRect TempRect, .Right - ComboCueWidth - GridLineOffsets.RightBottom.CX, .Top + GridLineOffsets.LeftTop.CY, .Right - GridLineOffsets.RightBottom.CX, .Bottom - GridLineOffsets.RightBottom.CY
@@ -21598,7 +21601,7 @@ Else
     If PropAllowUserResizing <> FlexAllowUserResizingNone Then
         If iColHit > -1 And PropAllowUserResizing <> FlexAllowUserResizingColumns Then
             If iRowHit = -1 And iColHit < PropFixedCols Then
-                If HTI.PT.Y < (.Bottom + VBFlexGridPixelMetrics.DividerSpacing.CY) Then
+                If HTI.PT.Y >= 0 And HTI.PT.Y < (.Bottom + VBFlexGridPixelMetrics.DividerSpacing.CY) Then
                     iRowDivider = (PropRows - 1)
                     If iRowDivider > -1 Then
                         Do While (VBFlexGridCells.Rows(iRowDivider).RowInfo.State And RWIS_HIDDEN) = RWIS_HIDDEN
@@ -21619,7 +21622,7 @@ Else
             End If
         ElseIf iRowHit > -1 And PropAllowUserResizing <> FlexAllowUserResizingRows Then
             If iColHit = -1 And iRowHit < PropFixedRows Then
-                If HTI.PT.X < (.Right + VBFlexGridPixelMetrics.DividerSpacing.CX) Then
+                If HTI.PT.X >= 0 And HTI.PT.X < (.Right + VBFlexGridPixelMetrics.DividerSpacing.CX) Then
                     iColDivider = (PropCols - 1)
                     If iColDivider > -1 Then
                         Do While (VBFlexGridColsInfo(iColDivider).State And CLIS_HIDDEN) = CLIS_HIDDEN
@@ -23120,11 +23123,11 @@ End If
 .Col = VBFlexGridCol
 Select Case KeyCode
     Case vbKeyUp, vbKeyPageUp
-        If .Row < PropFixedRows Then .Row = PropFixedRows
+        If .Row < PropFixedRows And PropRows > PropFixedRows Then .Row = PropFixedRows
     Case vbKeyDown, vbKeyPageDown
         If .Row > (PropRows - 1) Then .Row = (PropRows - 1)
     Case vbKeyLeft, vbKeyHome
-        If .Col < PropFixedCols Then .Col = PropFixedCols
+        If .Col < PropFixedCols And PropCols > PropFixedCols Then .Col = PropFixedCols
     Case vbKeyRight, vbKeyEnd
         If .Col > (PropCols - 1) Then .Col = (PropCols - 1)
 End Select
