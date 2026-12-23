@@ -28679,7 +28679,7 @@ Select Case wMsg
                 Next i
                 End With
                 If hPenOld <> NULL_PTR Then
-                    SelectObject hDC, hPenOld
+                    SelectObject DIS.hDC, hPenOld
                     hPenOld = NULL_PTR
                 End If
                 If hPen <> NULL_PTR Then
