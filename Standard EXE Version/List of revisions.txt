@@ -1,5 +1,10 @@
 List of revisions:
 
+23-Dec-2026
+- WM_MOUSEWHEEL supports now WHEEL_PAGESCROLL (-1; SPI_GETWHEELSCROLLLINES) to scroll 'one page per wheel notch'.
+- WheelScrollLines property supports now -2 for WHEEL_PAGESCROLL and -1 continues as 'use system value'.
+- Bugfix for Sort: Fixed overflow in numeric/currency comparison with extreme values.
+
 22-Dec-2026
 - Critical memory leak fixed in Rows/Cols property when set to 0.
 - Critical memory leak fixed in the RemoveItem method.
