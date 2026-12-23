@@ -1,6 +1,7 @@
 List of revisions:
 
 23-Dec-2026
+- Fixed a GDI pen leak in multi-column combo drop-down lists. (WM_DRAWITEM / ODT_LISTBOX)
 - WM_MOUSEWHEEL supports now WHEEL_PAGESCROLL (-1; SPI_GETWHEELSCROLLLINES) to scroll 'one page per wheel notch'.
 - WheelScrollLines property supports now -2 for WHEEL_PAGESCROLL and -1 continues as 'use system value'.
 - Bugfix for Sort: Fixed overflow in numeric/currency comparison with extreme values.
