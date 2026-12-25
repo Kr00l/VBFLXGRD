@@ -1,4 +1,4 @@
-MainForm = 206, 150, 1287, 862, C, 122, 95, 1296, 850, C
+MainForm = 199, 66, 1280, 778, C, 122, 95, 1296, 850, C
 InputForm = 75, 75, 1240, 748, C, 102, 264, 1267, 937, C
 UserEditingForm = 95, 167, 1304, 932, C, 75, 75, 1284, 748, C
 Common = 158, 206, 1179, 819, C
@@ -6,7 +6,7 @@ Startup = 451, 145, 1307, 908, C
 VisualStyles = 332, 64, 1344, 926, C
 VTableHandle = 48, 63, 1248, 736, C
 VBFlexGridBase = 70, 98, 1235, 771, C
-VBFlexGrid = 81, 33, 1253, 884, C, 52, 52, 1103, 712, C
+VBFlexGrid = 47, 11, 1219, 862, C, 52, 52, 1103, 712, C
 IVBFlexDataSource = 0, 0, 0, 0, C
 IVBFlexDataSource2 = 0, 0, 0, 0, C
 PPVBFlexGridGeneral = 29, 220, 1080, 880, C, 167, 103, 927, 836, C
