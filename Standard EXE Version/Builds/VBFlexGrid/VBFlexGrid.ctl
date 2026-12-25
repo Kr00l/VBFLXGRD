@@ -9279,27 +9279,31 @@ End If
 RowPos = UserControl.ScaleY(Value, vbPixels, vbTwips)
 End Property
 
-Public Property Get RowPosition(ByVal Index As Long) As Long
+Public Property Get RowPosition(ByVal Index As Long, Optional ByVal DirectSwap As Boolean) As Long
 Attribute RowPosition.VB_Description = "Sets the position of a row, allowing you to move rows to specific positions."
 Attribute RowPosition.VB_MemberFlags = "400"
 Err.Raise Number:=394, Description:="Property is write-only"
 End Property
 
-Public Property Let RowPosition(ByVal Index As Long, ByVal Value As Long)
+Public Property Let RowPosition(ByVal Index As Long, Optional ByVal DirectSwap As Boolean, ByVal Value As Long)
 If (Index < 0 Or Index > (PropRows - 1)) Or (Value < 0 Or Value > (PropRows - 1)) Then Err.Raise Number:=381, Description:="Subscript out of range"
 If Index = Value Then Exit Property
 Dim iRow As Long, Swap As TCOLS, Length As Long
 Length = LenB(Swap)
 With VBFlexGridCells
 CopyMemory ByVal VarPtr(Swap), ByVal VarPtr(.Rows(Index)), Length
-If Index > Value Then
-    For iRow = Index To (Value + 1) Step -1
-        CopyMemory ByVal VarPtr(.Rows(iRow)), ByVal VarPtr(.Rows(iRow - 1)), Length
-    Next iRow
-ElseIf Index < Value Then
-    For iRow = Index To (Value - 1)
-        CopyMemory ByVal VarPtr(.Rows(iRow)), ByVal VarPtr(.Rows(iRow + 1)), Length
-    Next iRow
+If DirectSwap = False Then
+    If Index > Value Then
+        For iRow = Index To (Value + 1) Step -1
+            CopyMemory ByVal VarPtr(.Rows(iRow)), ByVal VarPtr(.Rows(iRow - 1)), Length
+        Next iRow
+    ElseIf Index < Value Then
+        For iRow = Index To (Value - 1)
+            CopyMemory ByVal VarPtr(.Rows(iRow)), ByVal VarPtr(.Rows(iRow + 1)), Length
+        Next iRow
+    End If
+Else
+    CopyMemory ByVal VarPtr(.Rows(Index)), ByVal VarPtr(.Rows(Value)), Length
 End If
 CopyMemory ByVal VarPtr(.Rows(Value)), ByVal VarPtr(Swap), Length
 ZeroMemory ByVal VarPtr(Swap), Length
@@ -9987,46 +9991,58 @@ End If
 ColPos = UserControl.ScaleX(Value, vbPixels, vbTwips)
 End Property
 
-Public Property Get ColPosition(ByVal Index As Long) As Long
+Public Property Get ColPosition(ByVal Index As Long, Optional ByVal DirectSwap As Boolean) As Long
 Attribute ColPosition.VB_Description = "Sets the position of a column, allowing you to move columns to specific positions."
 Attribute ColPosition.VB_MemberFlags = "400"
 Err.Raise Number:=394, Description:="Property is write-only"
 End Property
 
-Public Property Let ColPosition(ByVal Index As Long, ByVal Value As Long)
+Public Property Let ColPosition(ByVal Index As Long, Optional ByVal DirectSwap As Boolean, ByVal Value As Long)
 If (Index < 0 Or Index > (PropCols - 1)) Or (Value < 0 Or Value > (PropCols - 1)) Then Err.Raise Number:=381, Description:="Subscript out of range"
 If Index = Value Then Exit Property
 Dim iRow As Long, iCol As Long, Swap As TCELL, Length As Long, SwapColInfo As TCOLINFO
 Length = LenB(Swap)
 LSet SwapColInfo = VBFlexGridColsInfo(Index)
-If Index > Value Then
-    For iRow = 0 To (PropRows - 1)
-        With VBFlexGridCells.Rows(iRow)
-        CopyMemory ByVal VarPtr(Swap), ByVal VarPtr(.Cols(Index)), Length
+If DirectSwap = False Then
+    If Index > Value Then
+        For iRow = 0 To (PropRows - 1)
+            With VBFlexGridCells.Rows(iRow)
+            CopyMemory ByVal VarPtr(Swap), ByVal VarPtr(.Cols(Index)), Length
+            For iCol = Index To (Value + 1) Step -1
+                CopyMemory ByVal VarPtr(.Cols(iCol)), ByVal VarPtr(.Cols(iCol - 1)), Length
+            Next iCol
+            CopyMemory ByVal VarPtr(.Cols(Value)), ByVal VarPtr(Swap), Length
+            ZeroMemory ByVal VarPtr(Swap), Length
+            End With
+        Next iRow
         For iCol = Index To (Value + 1) Step -1
-            CopyMemory ByVal VarPtr(.Cols(iCol)), ByVal VarPtr(.Cols(iCol - 1)), Length
+            LSet VBFlexGridColsInfo(iCol) = VBFlexGridColsInfo(iCol - 1)
         Next iCol
-        CopyMemory ByVal VarPtr(.Cols(Value)), ByVal VarPtr(Swap), Length
-        ZeroMemory ByVal VarPtr(Swap), Length
-        End With
-    Next iRow
-    For iCol = Index To (Value + 1) Step -1
-        LSet VBFlexGridColsInfo(iCol) = VBFlexGridColsInfo(iCol - 1)
-    Next iCol
-ElseIf Index < Value Then
+    ElseIf Index < Value Then
+        For iRow = 0 To (PropRows - 1)
+            With VBFlexGridCells.Rows(iRow)
+            CopyMemory ByVal VarPtr(Swap), ByVal VarPtr(.Cols(Index)), Length
+            For iCol = Index To (Value - 1)
+                CopyMemory ByVal VarPtr(.Cols(iCol)), ByVal VarPtr(.Cols(iCol + 1)), Length
+            Next iCol
+            CopyMemory ByVal VarPtr(.Cols(Value)), ByVal VarPtr(Swap), Length
+            ZeroMemory ByVal VarPtr(Swap), Length
+            End With
+        Next iRow
+        For iCol = Index To (Value - 1)
+            LSet VBFlexGridColsInfo(iCol) = VBFlexGridColsInfo(iCol + 1)
+        Next iCol
+    End If
+Else
     For iRow = 0 To (PropRows - 1)
         With VBFlexGridCells.Rows(iRow)
         CopyMemory ByVal VarPtr(Swap), ByVal VarPtr(.Cols(Index)), Length
-        For iCol = Index To (Value - 1)
-            CopyMemory ByVal VarPtr(.Cols(iCol)), ByVal VarPtr(.Cols(iCol + 1)), Length
-        Next iCol
+        CopyMemory ByVal VarPtr(.Cols(Index)), ByVal VarPtr(.Cols(Value)), Length
         CopyMemory ByVal VarPtr(.Cols(Value)), ByVal VarPtr(Swap), Length
         ZeroMemory ByVal VarPtr(Swap), Length
         End With
     Next iRow
-    For iCol = Index To (Value - 1)
-        LSet VBFlexGridColsInfo(iCol) = VBFlexGridColsInfo(iCol + 1)
-    Next iCol
+    LSet VBFlexGridColsInfo(Index) = VBFlexGridColsInfo(Value)
 End If
 LSet VBFlexGridColsInfo(Value) = SwapColInfo
 Dim RCP As TROWCOLPARAMS
@@ -21669,27 +21685,29 @@ End Sub
 Private Sub AdjustRectColDividerSpacing(ByRef RC As RECT, ByVal iCol As Long)
 Dim Spacing As Long
 Spacing = VBFlexGridPixelMetrics.DividerSpacing.CX
-If iCol > 0 Then
+If iCol > -1 Then
     Dim iColLeft As Long
     iColLeft = GetColDividerLeft(iCol)
-    If (RC.Right - RC.Left) >= (Spacing * 2) Then
-        If (VBFlexGridColsInfo(iColLeft).State And CLIS_NOSIZING) = 0 Then RC.Left = RC.Left + Spacing
-        If (VBFlexGridColsInfo(iCol).State And CLIS_NOSIZING) = 0 Then RC.Right = RC.Right - Spacing
-    Else
-        ' Rectangle is not wide enough to include the spacing.
-        If (VBFlexGridColsInfo(iColLeft).State And CLIS_NOSIZING) = 0 And (VBFlexGridColsInfo(iCol).State And CLIS_NOSIZING) = 0 Then
-            RC.Left = RC.Left + ((RC.Right - RC.Left) \ 2)
-            RC.Right = RC.Left ' Remainder
+    If iColLeft > -1 Then
+        If (RC.Right - RC.Left) >= (Spacing * 2) Then
+            If (VBFlexGridColsInfo(iColLeft).State And CLIS_NOSIZING) = 0 Then RC.Left = RC.Left + Spacing
+            If (VBFlexGridColsInfo(iCol).State And CLIS_NOSIZING) = 0 Then RC.Right = RC.Right - Spacing
         Else
-            If (VBFlexGridColsInfo(iColLeft).State And CLIS_NOSIZING) = 0 Then RC.Left = RC.Left + ((RC.Right - RC.Left) \ 2)
-            If (VBFlexGridColsInfo(iCol).State And CLIS_NOSIZING) = 0 Then RC.Right = RC.Right - ((RC.Right - RC.Left) \ 2)
+            ' Rectangle is not wide enough to include the spacing.
+            If (VBFlexGridColsInfo(iColLeft).State And CLIS_NOSIZING) = 0 And (VBFlexGridColsInfo(iCol).State And CLIS_NOSIZING) = 0 Then
+                RC.Left = RC.Left + ((RC.Right - RC.Left) \ 2)
+                RC.Right = RC.Left ' Remainder
+            Else
+                If (VBFlexGridColsInfo(iColLeft).State And CLIS_NOSIZING) = 0 Then RC.Left = RC.Left + ((RC.Right - RC.Left) \ 2)
+                If (VBFlexGridColsInfo(iCol).State And CLIS_NOSIZING) = 0 Then RC.Right = RC.Right - ((RC.Right - RC.Left) \ 2)
+            End If
         End If
-    End If
-ElseIf iCol > -1 Then
-    ' First column need divider spacing to the right only.
-    If (VBFlexGridColsInfo(iCol).State And CLIS_NOSIZING) = 0 Then
-        RC.Right = RC.Right - Spacing
-        If RC.Right < RC.Left Then RC.Right = RC.Left
+    Else
+        ' First column need divider spacing to the right only.
+        If (VBFlexGridColsInfo(iCol).State And CLIS_NOSIZING) = 0 Then
+            RC.Right = RC.Right - Spacing
+            If RC.Right < RC.Left Then RC.Right = RC.Left
+        End If
     End If
 End If
 End Sub
@@ -21697,27 +21715,29 @@ End Sub
 Private Sub AdjustRectRowDividerSpacing(ByRef RC As RECT, ByVal iRow As Long)
 Dim Spacing As Long
 Spacing = VBFlexGridPixelMetrics.DividerSpacing.CY
-If iRow > 0 Then
+If iRow > -1 Then
     Dim iRowTop As Long
     iRowTop = GetRowDividerTop(iRow)
-    If (RC.Bottom - RC.Top) >= (Spacing * 2) Then
-        If (VBFlexGridCells.Rows(iRowTop).RowInfo.State And RWIS_NOSIZING) = 0 Then RC.Top = RC.Top + Spacing
-        If (VBFlexGridCells.Rows(iRow).RowInfo.State And RWIS_NOSIZING) = 0 Then RC.Bottom = RC.Bottom - Spacing
-    Else
-        ' Rectangle is not wide enough to include the spacing.
-        If (VBFlexGridCells.Rows(iRowTop).RowInfo.State And RWIS_NOSIZING) = 0 And (VBFlexGridCells.Rows(iRow).RowInfo.State And RWIS_NOSIZING) = 0 Then
-            RC.Top = RC.Top + ((RC.Bottom - RC.Top) \ 2)
-            RC.Bottom = RC.Top ' Remainder
+    If iRowTop > -1 Then
+        If (RC.Bottom - RC.Top) >= (Spacing * 2) Then
+            If (VBFlexGridCells.Rows(iRowTop).RowInfo.State And RWIS_NOSIZING) = 0 Then RC.Top = RC.Top + Spacing
+            If (VBFlexGridCells.Rows(iRow).RowInfo.State And RWIS_NOSIZING) = 0 Then RC.Bottom = RC.Bottom - Spacing
         Else
-            If (VBFlexGridCells.Rows(iRowTop).RowInfo.State And RWIS_NOSIZING) = 0 Then RC.Top = RC.Top + ((RC.Bottom - RC.Top) \ 2)
-            If (VBFlexGridCells.Rows(iRow).RowInfo.State And RWIS_NOSIZING) = 0 Then RC.Bottom = RC.Bottom - ((RC.Bottom - RC.Top) \ 2)
+            ' Rectangle is not wide enough to include the spacing.
+            If (VBFlexGridCells.Rows(iRowTop).RowInfo.State And RWIS_NOSIZING) = 0 And (VBFlexGridCells.Rows(iRow).RowInfo.State And RWIS_NOSIZING) = 0 Then
+                RC.Top = RC.Top + ((RC.Bottom - RC.Top) \ 2)
+                RC.Bottom = RC.Top ' Remainder
+            Else
+                If (VBFlexGridCells.Rows(iRowTop).RowInfo.State And RWIS_NOSIZING) = 0 Then RC.Top = RC.Top + ((RC.Bottom - RC.Top) \ 2)
+                If (VBFlexGridCells.Rows(iRow).RowInfo.State And RWIS_NOSIZING) = 0 Then RC.Bottom = RC.Bottom - ((RC.Bottom - RC.Top) \ 2)
+            End If
         End If
-    End If
-ElseIf iRow > -1 Then
-    ' First row need divider spacing to the bottom only.
-    If (VBFlexGridCells.Rows(iRow).RowInfo.State And RWIS_NOSIZING) = 0 Then
-        RC.Bottom = RC.Bottom - Spacing
-        If RC.Bottom < RC.Top Then RC.Bottom = RC.Top
+    Else
+        ' First row need divider spacing to the bottom only.
+        If (VBFlexGridCells.Rows(iRow).RowInfo.State And RWIS_NOSIZING) = 0 Then
+            RC.Bottom = RC.Bottom - Spacing
+            If RC.Bottom < RC.Top Then RC.Bottom = RC.Top
+        End If
     End If
 End If
 End Sub
