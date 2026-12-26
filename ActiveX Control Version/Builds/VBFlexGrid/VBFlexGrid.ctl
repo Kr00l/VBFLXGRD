@@ -10910,7 +10910,11 @@ Attribute ColComboButtonWidth.VB_Description = "Returns/sets the combo button wi
 Attribute ColComboButtonWidth.VB_MemberFlags = "400"
 If Index < 0 Or Index > (PropCols - 1) Then Err.Raise Number:=30010, Description:="Invalid Col value"
 If VBFlexGridColsInfo(Index).ComboButtonWidth = -1 Then
-    ColComboButtonWidth = UserControl.ScaleX(VBFlexGridPixelMetrics.ScrollBarSize, vbPixels, vbTwips)
+    If VBFlexGridComboButtonWidth = -1 Then
+        ColComboButtonWidth = UserControl.ScaleX(VBFlexGridPixelMetrics.ScrollBarSize, vbPixels, vbTwips)
+    Else
+        ColComboButtonWidth = UserControl.ScaleX(VBFlexGridComboButtonWidth, vbPixels, vbTwips)
+    End If
 Else
     ColComboButtonWidth = UserControl.ScaleX(VBFlexGridColsInfo(Index).ComboButtonWidth, vbPixels, vbTwips)
 End If
