@@ -1,5 +1,8 @@
 List of revisions:
 
+28-Dec-2026
+- CellEnsureVisible now also works in a direction where there is no scroll bar.
+
 25-Dec-2026
 - Added optional argument DirectSwap (default False) in the RowPosition/ColPosition property.
 - Subscript out of range error fixed in internal AdjustRectColDividerSpacing/AdjustRectRowDividerSpacing.
