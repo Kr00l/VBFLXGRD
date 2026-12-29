@@ -19881,7 +19881,8 @@ If PropMergeCells <> FlexMergeCellsNever And PropRows > 0 And PropCols > 0 Then
     ' MergeCol overrules MergeRow.
     For iRow = .TopRow To .BottomRow
         If (VBFlexGridCells.Rows(iRow).RowInfo.State And RWIS_MERGE) = 0 Then
-            .RightCol = .LeftCol
+            .LeftCol = iCol
+            .RightCol = iCol
             Exit For
         End If
     Next iRow
